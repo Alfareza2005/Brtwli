@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brotowali FC - Tantangan Sparing & AI Coach</title>
+    
+    <!-- Tailwind CSS untuk Desain Cepat & Responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Markdown Parser untuk format teks AI -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            light: '#4ade80', // Hijau Futsal Terang
+                            DEFAULT: '#16a34a', // Hijau Futsal
+                            dark: '#14532d', // Hijau Gelap
+                            black: '#111827'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Roboto', 'sans-serif'],
+                        header: ['Oswald', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0f172a; /* Latar belakang gelap modern */
+            color: #e2e8f0;
+        }
+        .pitch-pattern {
+            background-image: radial-gradient(#16a34a 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.1;
+        }
+        /* Efek Neon Halus */
+        .neon-border {
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+        }
+        .prose strong {
+            color: #4ade80;
+        }
+        .prose p {
+            margin-bottom: 0.5em;
+        }
+    </style>
+</head>
+<body class="relative min-h-screen flex flex-col">
+
+    <!-- Background Pattern -->
+    <div class="fixed inset-0 pitch-pattern pointer-events-none z-0"></div>
+
+    <!-- Navbar -->
+    <nav class="relative z-10 bg-brand-black/90 backdrop-blur-md border-b border-brand-dark">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-brand rounded-full flex items-center justify-center text-white font-bold text-xl border-2 border-white">
+                        B
+                    </div>
+                    <span class="font-header text-2xl font-bold tracking-wider text-white">Brotowali <span class="text-brand-light">FC</span></span>
+                </div>
+                <div class="hidden md:block text-gray-300 text-sm">
+                    <i class="fas fa-map-marker-alt text-brand mr-2"></i>Demak, Jawa Tengah
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <main class="relative z-10 flex-grow flex items-center justify-center py-10 px-4">
+        <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+            
+            <!-- Kolom Kiri: Info & AI Coach -->
+            <div class="space-y-8">
+                <!-- Teks Hero -->
+                <div class="text-center md:text-left space-y-6">
+                    <div class="inline-block px-3 py-1 bg-brand-dark/50 rounded-full border border-brand text-brand-light text-xs font-bold uppercase tracking-wide mb-2">
+                        Open Sparring
+                    </div>
+                    <h1 class="font-header text-5xl md:text-6xl font-bold leading-tight">
+                        BERANI <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-light to-brand">ADU SKILL?</span>
+                    </h1>
+                    <p class="text-gray-400 text-lg">
+                        Brotowali FC mencari lawan tanding yang sportif. Jadwalkan pertandingan persahabatanmu sekarang di area Demak.
+                    </p>
+                    
+                    <div class="flex flex-col gap-3 text-sm text-gray-300 bg-gray-800/50 p-4 rounded-lg border-l-4 border-brand">
+                        <p><i class="fas fa-calendar-check text-brand mr-2"></i> Senin - Minggu</p>
+                        <p><i class="fas fa-clock text-brand mr-2"></i> 18:00 - 22:00 WIB</p>
+                        <p><i class="fas fa-location-dot text-brand mr-2"></i> Metro Futsal Mulyorejo, Demak</p>
+                    </div>
+                </div>
+
+                <!-- AI Coach Widget (NEW FEATURE) -->
+                <div class="bg-gray-900/80 border border-brand/30 rounded-2xl p-6 neon-border relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 text-brand-dark/20 text-9xl">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    
+                    <h3 class="font-header text-xl font-bold text-white mb-2 flex items-center relative z-10">
+                        <i class="fas fa-brain text-brand mr-2"></i> Tanya Coach Broto AI <span class="ml-2 text-xs bg-brand text-white px-2 py-0.5 rounded-full">Beta</span>
+                    </h3>
+                    <p class="text-sm text-gray-400 mb-4 relative z-10">Bingung lawan formasi 2-2? Atau butuh tips power play? Tanya Coach Broto di sini!</p>
+                    
+                    <div class="relative z-10">
+                        <textarea id="coachInput" rows="2" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-2 text-white text-sm focus:outline-none focus:border-brand mb-3 resize-none" placeholder="Contoh: Gimana cara counter attack cepat?"></textarea>
+                        
+                        <button id="askBtn" onclick="askCoach()" class="w-full bg-brand-dark hover:bg-brand text-white font-bold py-2 rounded-lg text-sm transition flex items-center justify-center gap-2">
+                            <span>Dapatkan Taktik ✨</span>
+                        </button>
+                    </div>
+
+                    <!-- AI Output Area -->
+                    <div id="coachOutput" class="hidden mt-4 p-4 bg-gray-800 rounded-lg border-l-2 border-brand text-sm text-gray-200 prose prose-invert max-w-none relative z-10 animate-fade-in">
+                        <!-- Jawaban AI muncul di sini -->
+                    </div>
+                    
+                    <div id="loadingIndicator" class="hidden mt-4 text-center text-brand relative z-10">
+                        <i class="fas fa-circle-notch fa-spin"></i> Sedang meracik strategi...
+                    </div>
+                    
+                    <div id="errorMessage" class="hidden mt-4 p-3 bg-red-900/50 border border-red-500 rounded text-red-200 text-xs relative z-10"></div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Form Card -->
+            <div class="bg-gray-900 border border-gray-700 rounded-2xl shadow-2xl p-6 md:p-8 neon-border lg:sticky lg:top-24">
+                <h2 class="font-header text-2xl font-bold text-white mb-6 flex items-center">
+                    <i class="far fa-paper-plane mr-3 text-brand"></i> Ajukan Tantangan
+                </h2>
+                
+                <form id="sparringForm" onsubmit="kirimWhatsApp(event)" class="space-y-4">
+                    
+                    <!-- Nama Tim -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-1">Nama Tim Lawan</label>
+                        <input type="text" id="namaTim" required placeholder="Contoh: Garuda FC" 
+                            class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition">
+                    </div>
+
+                    <!-- Grid untuk Hari & Jam -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-1">Hari</label>
+                            <select id="hari" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-brand transition cursor-pointer">
+                                <option value="Senin">Senin</option>
+                                <option value="Selasa">Selasa</option>
+                                <option value="Rabu">Rabu</option>
+                                <option value="Kamis">Kamis</option>
+                                <option value="Jumat">Jumat</option>
+                                <option value="Sabtu">Sabtu</option>
+                                <option value="Minggu">Minggu</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-1">Jam Mulai</label>
+                            <select id="jam" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-brand transition cursor-pointer">
+                                <option value="18:00">18:00 WIB</option>
+                                <option value="19:00">19:00 WIB</option>
+                                <option value="20:00">20:00 WIB</option>
+                                <option value="21:00">21:00 WIB</option>
+                                <option value="22:00">22:00 WIB</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Lokasi (Readonly tapi bisa diubah jika perlu logika lanjut, saat ini hardcoded sesuai request) -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-1">Lokasi Lapangan</label>
+                        <div class="relative">
+                            <i class="fas fa-map-pin absolute left-3 top-3.5 text-brand"></i>
+                            <select id="lokasi" class="w-full bg-gray-800 border border-gray-600 rounded-lg pl-10 pr-4 py-3 text-white focus:outline-none focus:border-brand transition appearance-none cursor-pointer">
+                                <option value="Metro Futsal Mulyorejo Demak" selected>Metro Futsal Mulyorejo Demak</option>
+                                <option value="Area Demak Kota (Diskusikan)">Area Demak Kota (Diskusikan)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Durasi -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-1">Durasi Main</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="durasi" value="1 Jam" class="peer sr-only" checked>
+                                <div class="rounded-lg border border-gray-600 bg-gray-800 p-3 text-center peer-checked:border-brand peer-checked:bg-brand/20 peer-checked:text-brand-light transition hover:bg-gray-700">
+                                    1 Jam
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="durasi" value="2 Jam" class="peer sr-only">
+                                <div class="rounded-lg border border-gray-600 bg-gray-800 p-3 text-center peer-checked:border-brand peer-checked:bg-brand/20 peer-checked:text-brand-light transition hover:bg-gray-700">
+                                    2 Jam
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Kirim -->
+                    <button type="submit" class="w-full bg-gradient-to-r from-brand to-brand-dark hover:from-brand-light hover:to-brand text-white font-bold py-4 rounded-lg shadow-lg transform transition hover:-translate-y-1 hover:shadow-brand/50 flex items-center justify-center gap-2 group">
+                        <span>Kirim Tantangan via WA</span>
+                        <i class="fab fa-whatsapp text-xl group-hover:animate-bounce"></i>
+                    </button>
+                    
+                    <p class="text-xs text-center text-gray-500 mt-2">
+                        Admin: 0812-2603-6058
+                    </p>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 bg-gray-900 border-t border-gray-800 py-6 text-center text-gray-500 text-sm">
+        <p>&copy; 2024 Brotowali FC. Powered by Gemini AI.</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // WhatsApp Logic
+        function kirimWhatsApp(event) {
+            event.preventDefault(); // Mencegah reload halaman
+
+            const namaTim = document.getElementById('namaTim').value;
+            const hari = document.getElementById('hari').value;
+            const jam = document.getElementById('jam').value;
+            const lokasi = document.getElementById('lokasi').value;
+            
+            const durasiElements = document.getElementsByName('durasi');
+            let durasi = '1 Jam';
+            for (const radio of durasiElements) {
+                if (radio.checked) {
+                    durasi = radio.value;
+                    break;
+                }
+            }
+
+            if (!namaTim) {
+                alert("Mohon isi nama tim Anda!");
+                return;
+            }
+
+            const nomorAdmin = "6281226036058"; 
+
+            const pesan = `
+*TANTANGAN SPARING FUTSAL* ⚽
+Halo Admin Brotowali FC, kami ingin mengajak sparing!
+
+📋 *Detail Tim:*
+Nama Tim: ${namaTim}
+
+📅 *Jadwal Yang Diajukan:*
+Hari: ${hari}
+Jam: ${jam}
+Durasi: ${durasi}
+
+📍 *Lokasi:*
+${lokasi}
+
+Mohon konfirmasinya. Terima kasih!
+            `.trim();
+
+            const pesanEncoded = encodeURIComponent(pesan);
+            const urlWA = `https://wa.me/${nomorAdmin}?text=${pesanEncoded}`;
+            window.open(urlWA, '_blank');
+        }
+
+        // --- GEMINI AI INTEGRATION ---
+        
+        async function askCoach() {
+            const inputField = document.getElementById('coachInput');
+            const userQuery = inputField.value.trim();
+            const outputDiv = document.getElementById('coachOutput');
+            const loadingDiv = document.getElementById('loadingIndicator');
+            const errorDiv = document.getElementById('errorMessage');
+            const askBtn = document.getElementById('askBtn');
+
+            if (!userQuery) return;
+
+            // Reset States
+            outputDiv.classList.add('hidden');
+            errorDiv.classList.add('hidden');
+            loadingDiv.classList.remove('hidden');
+            askBtn.disabled = true;
+            askBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+
+            const apiKey = ""; // API Key disuntikkan oleh sistem saat runtime
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const systemPrompt = "Kamu adalah 'Coach Broto', pelatih futsal yang santai, berpengalaman, dan suportif. Berikan jawaban taktis yang singkat (maksimal 3 kalimat poin utama), praktis, dalam bahasa Indonesia gaul tapi sopan. Fokus pada strategi futsal, mental, atau fisik.";
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: userQuery }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (aiText) {
+                    // Render Markdown ke HTML
+                    outputDiv.innerHTML = marked.parse(aiText);
+                    outputDiv.classList.remove('hidden');
+                } else {
+                    throw new Error("Tidak ada respon dari Coach Broto.");
+                }
+
+            } catch (error) {
+                console.error("Gemini Error:", error);
+                errorDiv.innerText = "Maaf, Coach Broto lagi briefing tim lain (Error koneksi). Coba lagi nanti!";
+                errorDiv.classList.remove('hidden');
+            } finally {
+                loadingDiv.classList.add('hidden');
+                askBtn.disabled = false;
+                askBtn.innerHTML = '<span>Dapatkan Taktik ✨</span>';
+            }
+        }
+    </script>
+</body>
+</html>
